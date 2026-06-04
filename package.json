@@ -1,0 +1,8 @@
+{
+  "name": "nz.jeffrey.maze-gen",
+  "version": "0.1.0",
+  "displayName": "Maze Gen",
+  "description": "Engine-agnostic grid maze generation library. Prim's frontier growth with best-of-N junction-count selection. Pure C#, no Unity engine dependency.",
+  "unity": "2021.3",
+  "author": { "name": "Jeffrey Dick", "email": "jeffrey@jeffreydick.com" }
+}
