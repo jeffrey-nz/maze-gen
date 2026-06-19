@@ -13,33 +13,55 @@ public static class MazeAlgorithm
     // Returns a grid where 0 = passage and 1 = wall.
     // Spawn cell is [1,1]; exit cell is [gridSize-2, gridSize-2].
     //
-    // Uses Prim's algorithm (frontier-based growth) rather than recursive-
-    // backtracker DFS. Prim's expands the maze by repeatedly picking a random
-    // wall on the frontier of visited cells, so corridors get cut short and
-    // restart in a different direction rather than driving deep — the result
-    // is short branchy corridors with many junctions. DFS by contrast burrows
-    // into long winding paths with few junctions, which felt like "one
-    // corridor" rather than "many choices".
-    //
-    // Best-of-24 selection: carve 24 layouts with a chained-LCG seed sequence
-    // and return the one with the highest **junction count** (passage cells
-    // with 3+ open neighbours). Maximum decision points per maze.
+    // Uses Prim's algorithm (frontier-based growth) so corridors are short and
+    // branchy. Best-of-24 selection scores each candidate on a combined metric:
+    //   score = junctions * 3 - longestStraightRun
+    // This maximises decision points while penalising boring long tunnels.
     public static int[,] Generate(int gridSize, int seed)
     {
         const int tries = 24;
 
-        int[,] best         = null;
-        int    bestJunctions = -1;
-        int    trySeed       = seed;
+        int[,] best      = null;
+        int    bestScore = int.MinValue;
+        int    trySeed   = seed;
 
         for (int attempt = 0; attempt < tries; attempt++)
         {
             int[,] g = CarvePrims(gridSize, trySeed);
-            int j = CountJunctions(g, gridSize);
-            if (j > bestJunctions) { best = g; bestJunctions = j; }
+            int score = CountJunctions(g, gridSize) * 3 - LongestStraightRun(g, gridSize);
+            if (score > bestScore) { best = g; bestScore = score; }
             trySeed = unchecked((int)((uint)trySeed * 1664525u + 1013904223u));
         }
         return best;
+    }
+
+    // Longest uninterrupted straight run of passage cells along any single row
+    // or column. Scanning only odd-indexed rows/columns keeps measurement on
+    // corridor centre-lines (even indices are wall/passage connectors and
+    // would inflate the count artificially). Used to penalise long tunnels in
+    // the Generate scoring: score = junctions*3 - longestStraightRun.
+    public static int LongestStraightRun(int[,] grid, int gridSize)
+    {
+        int maxRun = 0;
+        for (int r = 1; r < gridSize; r += 2)
+        {
+            int run = 0;
+            for (int c = 1; c < gridSize; c++)
+            {
+                if (grid[r, c] == 0) { if (++run > maxRun) maxRun = run; }
+                else run = 0;
+            }
+        }
+        for (int c = 1; c < gridSize; c += 2)
+        {
+            int run = 0;
+            for (int r = 1; r < gridSize; r++)
+            {
+                if (grid[r, c] == 0) { if (++run > maxRun) maxRun = run; }
+                else run = 0;
+            }
+        }
+        return maxRun;
     }
 
     // Number of passage cells with 3+ orthogonal passage neighbours — i.e.
