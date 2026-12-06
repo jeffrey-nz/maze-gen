@@ -21,7 +21,11 @@ int[,] grid = MazeAlgorithm.Generate(size, seed);    // 0 = passage, 1 = wall
 ## Use as a submodule (Unity)
 
 ```
-git submodule add git@github.com:jeffrey-nz/maze-gen.git Assets/MazeGen
+git submodule add https://github.com/jeffrey-nz/maze-gen.git Assets/MazeGen
 ```
 
 Then reference the `MazeGen.Runtime` assembly from your own `.asmdef`.
+
+## Licence
+
+MIT: see [LICENSE](LICENSE).
