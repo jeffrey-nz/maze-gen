@@ -173,7 +173,7 @@ public static class MazeAlgorithm
     // Wall encoding: (cellR, cellC, dir) — wall on `dir` side of cell
     // (cellR, cellC). cellR/cellC index the (cells × cells) coarse grid;
     // the carved passage and target cell are derived by multiplying out
-    // and adding the direction offsets, same as the DFS variant.
+    // and adding the direction offsets.
     static int[,] CarvePrims(int gridSize, int seed)
     {
         var grid = new int[gridSize, gridSize];
