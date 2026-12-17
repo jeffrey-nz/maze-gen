@@ -6,9 +6,10 @@ Engine-agnostic **grid maze generation** library, extracted from the *maze* game
   (`noEngineReferences: true`). Usable from any Unity assembly, or any plain
   .NET project if you drop the `.asmdef`.
 - **Algorithm** — Prim's frontier growth (short, branchy corridors with many
-  junctions) rather than recursive-backtracker DFS. Carves a best-of-N batch
+  junctions) rather than recursive-backtracker DFS. Carves a best-of-24 batch
   with a chained-LCG seed sequence and returns the layout with the highest
-  junction count.
+  score, `junctions * 3 - longestStraightRun`: many decision points, few long
+  tunnels.
 
 ## API
 
